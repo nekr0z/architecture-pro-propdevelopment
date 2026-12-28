@@ -1,0 +1,27 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8snoprivileged
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sNoPrivileged
+      validation:
+        openAPIV3Schema:
+          type: object
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      code:
+        - engine: Rego
+          source:
+            version: "v1"
+            rego: |
+              package k8snoprivileged
+
+              violation contains {"msg": msg} if {
+                  some field in ["containers", "initContainers", "ephemeralContainers"]
+                  some c in input.review.object.spec[field]
+                  c.securityContext.privileged == true
+                  msg := sprintf("Контейнер %s: privileged=true запрещён", [c.name])
+              }

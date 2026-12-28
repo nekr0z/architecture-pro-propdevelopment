@@ -1,0 +1,285 @@
+[
+  {
+    "auditID": "37e44c39-a862-41ce-b115-7e2d6f27e0ad",
+    "requestReceivedTimestamp": "2026-12-28T12:55:26.829106Z",
+    "stage": "ResponseComplete",
+    "verb": "create",
+    "objectRef": {
+      "resource": "selfsubjectaccessreviews",
+      "apiGroup": "authorization.k8s.io",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "impersonatedUser": {
+      "username": "system:serviceaccount:secure-ops:monitoring"
+    },
+    "responseStatus": {
+      "code": 201
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow"
+    },
+    "requestObject": {
+      "spec": {
+        "resourceAttributes": {
+          "namespace": "secure-ops",
+          "verb": "get",
+          "resource": "secrets"
+        }
+      }
+    },
+    "responseObject": {
+      "status": {
+        "allowed": false
+      }
+    }
+  },
+  {
+    "auditID": "070c4503-30d5-4011-ab56-fc763ed58e42",
+    "requestReceivedTimestamp": "2026-12-28T12:55:26.884261Z",
+    "stage": "ResponseComplete",
+    "verb": "list",
+    "objectRef": {
+      "resource": "secrets",
+      "namespace": "kube-system",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "responseStatus": {
+      "code": 200
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow"
+    }
+  },
+  {
+    "auditID": "c1b13fa4-4287-4e7b-bb4b-aa52dd35bf28",
+    "requestReceivedTimestamp": "2026-12-28T12:55:26.937927Z",
+    "stage": "ResponseComplete",
+    "verb": "get",
+    "objectRef": {
+      "resource": "secrets",
+      "namespace": "kube-system",
+      "name": "default-token-audit-demo",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "impersonatedUser": {
+      "username": "system:serviceaccount:secure-ops:monitoring"
+    },
+    "responseStatus": {
+      "code": 403,
+      "reason": "Forbidden"
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "forbid"
+    }
+  },
+  {
+    "auditID": "76e0ce06-c2be-4364-aff2-ba73f5df94d7",
+    "requestReceivedTimestamp": "2026-12-28T12:55:27.023021Z",
+    "stage": "ResponseComplete",
+    "verb": "create",
+    "objectRef": {
+      "resource": "pods",
+      "namespace": "secure-ops",
+      "name": "privileged-pod",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "responseStatus": {
+      "code": 201
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow",
+      "pod-security.kubernetes.io/enforce-policy": "privileged:latest"
+    },
+    "requestObject": {
+      "spec": {
+        "containers": [
+          {
+            "name": "pwn",
+            "image": "alpine",
+            "securityContext": {
+              "privileged": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "auditID": "798e2173-1d1e-4c01-b1cb-8d421dc8f50a",
+    "requestReceivedTimestamp": "2026-12-28T12:55:27.154122Z",
+    "stage": "ResponseComplete",
+    "verb": "get",
+    "objectRef": {
+      "resource": "pods",
+      "namespace": "kube-system",
+      "name": "coredns-559f6c778d-bm42s",
+      "apiVersion": "v1",
+      "subresource": "exec"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "responseStatus": {
+      "code": 101
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow"
+    },
+    "requestURI": "/api/v1/namespaces/kube-system/pods/coredns-559f6c778d-bm42s/exec?command=cat&command=%2Fetc%2Fresolv.conf&container=coredns&stderr=true&stdout=true"
+  },
+  {
+    "auditID": "b8f36700-ec99-46b6-a0dc-c5c8048a4833",
+    "requestReceivedTimestamp": "2026-12-28T12:55:27.289578Z",
+    "stage": "ResponseComplete",
+    "verb": "create",
+    "objectRef": {
+      "resource": "rolebindings",
+      "namespace": "secure-ops",
+      "name": "escalate-binding",
+      "apiGroup": "rbac.authorization.k8s.io",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "responseStatus": {
+      "code": 201
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow"
+    },
+    "requestObject": {
+      "roleRef": {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "ClusterRole",
+        "name": "cluster-admin"
+      },
+      "subjects": [
+        {
+          "kind": "ServiceAccount",
+          "name": "monitoring",
+          "namespace": "secure-ops"
+        }
+      ]
+    }
+  },
+  {
+    "auditID": "623b039f-be78-45fd-a6bf-240b71affe04",
+    "requestReceivedTimestamp": "2026-12-28T12:55:50.315979Z",
+    "stage": "ResponseComplete",
+    "verb": "create",
+    "objectRef": {
+      "resource": "selfsubjectaccessreviews",
+      "apiGroup": "authorization.k8s.io",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "impersonatedUser": {
+      "username": "system:serviceaccount:secure-ops:monitoring"
+    },
+    "responseStatus": {
+      "code": 201
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow"
+    },
+    "requestObject": {
+      "spec": {
+        "resourceAttributes": {
+          "namespace": "secure-ops",
+          "verb": "get",
+          "resource": "secrets"
+        }
+      }
+    },
+    "responseObject": {
+      "status": {
+        "allowed": true,
+        "reason": "RBAC: allowed by RoleBinding \"escalate-binding/secure-ops\" of ClusterRole \"cluster-admin\" to ServiceAccount \"monitoring/secure-ops\""
+      }
+    }
+  },
+  {
+    "auditID": "f79ddd71-d774-4190-8f0c-843731e905de",
+    "requestReceivedTimestamp": "2026-12-28T12:55:50.368678Z",
+    "stage": "ResponseComplete",
+    "verb": "create",
+    "objectRef": {
+      "resource": "selfsubjectaccessreviews",
+      "apiGroup": "authorization.k8s.io",
+      "apiVersion": "v1"
+    },
+    "user": {
+      "username": "minikube-user",
+      "groups": [
+        "system:masters",
+        "system:authenticated"
+      ]
+    },
+    "impersonatedUser": {
+      "username": "system:serviceaccount:secure-ops:monitoring"
+    },
+    "responseStatus": {
+      "code": 201
+    },
+    "annotations": {
+      "authorization.k8s.io/decision": "allow"
+    },
+    "requestObject": {
+      "spec": {
+        "resourceAttributes": {
+          "namespace": "kube-system",
+          "verb": "get",
+          "resource": "secrets"
+        }
+      }
+    },
+    "responseObject": {
+      "status": {
+        "allowed": false
+      }
+    }
+  }
+]
