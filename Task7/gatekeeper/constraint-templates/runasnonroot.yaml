@@ -1,0 +1,48 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8snonrootreadonly
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sNonRootReadOnly
+      validation:
+        openAPIV3Schema:
+          type: object
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      code:
+        - engine: Rego
+          source:
+            version: "v1"
+            rego: |
+              package k8snonrootreadonly
+
+              containers contains c if {
+                  some field in ["containers", "initContainers", "ephemeralContainers"]
+                  some c in input.review.object.spec[field]
+              }
+
+              # Контейнер может переопределить UID и runAsNonRoot, заданные на уровне пода.
+              effective(c, key) := object.get(c, ["securityContext", key], inherited) if {
+                  inherited := object.get(input.review.object.spec, ["securityContext", key], null)
+              }
+
+              violation contains {"msg": msg} if {
+                  some c in containers
+                  effective(c, "runAsNonRoot") != true
+                  msg := sprintf("Контейнер %s: требуется runAsNonRoot=true", [c.name])
+              }
+
+              violation contains {"msg": msg} if {
+                  some c in containers
+                  effective(c, "runAsUser") == 0
+                  msg := sprintf("Контейнер %s: runAsUser=0 запрещён", [c.name])
+              }
+
+              violation contains {"msg": msg} if {
+                  some c in containers
+                  not c.securityContext.readOnlyRootFilesystem
+                  msg := sprintf("Контейнер %s: требуется readOnlyRootFilesystem=true", [c.name])
+              }

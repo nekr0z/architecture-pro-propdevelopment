@@ -1,0 +1,24 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+omitManagedFields: true
+rules:
+  # Сохраняем конфигурацию пода и статус допуска без полного тела ответа.
+  - level: Request
+    namespaces: ["audit-zone"]
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: ""
+        resources: ["pods", "pods/ephemeralcontainers"]
+  - level: Request
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: ""
+        resources: ["namespaces"]
+        resourceNames: ["audit-zone"]
+      - group: templates.gatekeeper.sh
+        resources: ["constrainttemplates"]
+      - group: constraints.gatekeeper.sh
+        resources: ["*"]
+  # Для остальных запросов, в том числе к Secret, сохраняем только метаданные.
+  - level: Metadata
