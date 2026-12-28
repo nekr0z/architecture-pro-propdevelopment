@@ -1,0 +1,52 @@
+@startuml c4-container
+!$PERSON_LEGEND_TEXT = "Человек"
+!$EXTERNAL_SYSTEM_LEGEND_TEXT = "Внешняя система"
+!$EXTERNAL_SYSTEM_BG_COLOR = "#516579"
+!$EXTERNAL_SYSTEM_BORDER_COLOR = "#42586C"
+!$PERSON_BG_COLOR = "#173653"
+!$PERSON_BORDER_COLOR = "#173653"
+!$SYSTEM_BOUNDARY_TYPE = "Система"
+!$SYSTEM_BOUNDARY_LEGEND_TEXT = "Граница системы"
+!$CONTAINER_LEGEND_TEXT = "Действующий контейнер"
+!$CONTAINER_BG_COLOR = "#286F95"
+!$CONTAINER_BORDER_COLOR = "#1F6183"
+!include <C4/C4_Container>
+title PropDevelopment · «Умный дом» — контейнеры ЖКУ (C4, уровень 2, To-Be)
+skinparam defaultFontName SansSerif
+UpdateLegendTitle("Обозначения")
+UpdateRelStyle("#253A50", "#466279")
+skinparam nodesep 42
+skinparam ranksep 44
+AddElementTag("new", $bgColor="#067764", $fontColor="#FFFFFF", $borderColor="#055C4E", $legendText="Новый контейнер")
+AddElementTag("changed", $bgColor="#3158A0", $fontColor="#FFFFFF", $borderColor="#254584", $legendText="Доработка")
+
+Person(res, "Собственник или жилец", "Управляет доступом в дом и во двор.")
+System_Boundary(pd, "PropDevelopment") {
+    Container(app, "Витрина сервисов для собственников", "iOS, Android", "Текущее приложение. Звонки, пропуска и ручное открытие.", $tags="changed")
+    Container(auth, "auth-service-1", "Keycloak", "Аутентифицирует пользователя и выдаёт токены.")
+    Container(core, "tenant-core-app", "Kotlin, Spring Boot", "Принимает команды, доставляет звонки и статусы в приложение.", $tags="changed")
+    Container(crm, "CRM собственников", "Kotlin, Spring Boot", "Подтверждает связь собственника с квартирой и домом.")
+    Container(access, "smart-home-app", "Kotlin, Spring Boot", "Решает, можно ли открыть дверь или шлагбаум.", $tags="new")
+    ContainerDb(db, "smart-home-db", "PostgreSQL", "Пропуска, устройства, согласия и аудит.", $tags="new")
+}
+System_Ext(push, "APNs и FCM", "Уведомления о звонке.")
+System_Ext(partner, "Платформа «Умный дом»", "Распознаёт номера, запрашивает проверку лица и управляет устройствами.")
+System_Ext(bio, "Биометрический сервис", "Сверяет лицо с вектором ЕБС.")
+System_Ext(door, "Интеллектуальный домофон", "Видеовызов и дверь подъезда.")
+System_Ext(gate, "Интеллектуальный шлагбаум", "Камера и привод шлагбаума.")
+
+Rel_D(res, app, "Принимает звонок и управляет доступом", "Интерфейс приложения")
+Rel_R(app, auth, "Выполняет вход", "OIDC, PKCE / HTTPS")
+BiRel_D(app, core, "Передают команды,\nвызовы и статусы", "REST / HTTPS, WSS")
+Rel_R(core, push, "Оповещает о звонке", "HTTPS")
+BiRel_D(core, access, "Передают команды,\nзвонки и результаты", "HTTPS с mTLS")
+Rel_R(access, crm, "Проверяет связь с домом", "REST / HTTPS")
+Rel_D(access, db, "Сверяет пропуск, фиксирует решение", "JDBC / TLS")
+BiRel_L(access, partner, "Согласуют открытие\nи передают статусы", "OAuth 2.0, HTTPS с mTLS")
+BiRel_D(app, partner, "Передают звук и видео", "WebRTC / DTLS-SRTP")
+Rel_U(partner, bio, "Проверяет лицо", "HTTPS с mTLS")
+BiRel_D(partner, door, "Передают звонок\nи команду", "mTLS, WebRTC")
+BiRel_D(partner, gate, "Передают кадр,\nкоманду и статус", "mTLS")
+
+SHOW_LEGEND()
+@enduml

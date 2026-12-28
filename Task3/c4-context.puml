@@ -1,0 +1,39 @@
+@startuml c4-context
+!$PERSON_LEGEND_TEXT = "Человек"
+!$EXTERNAL_SYSTEM_LEGEND_TEXT = "Внешняя система"
+!$EXTERNAL_SYSTEM_BG_COLOR = "#516579"
+!$EXTERNAL_SYSTEM_BORDER_COLOR = "#42586C"
+!$PERSON_BG_COLOR = "#173653"
+!$PERSON_BORDER_COLOR = "#173653"
+!$SYSTEM_LEGEND_TEXT = "Система"
+!$SYSTEM_BG_COLOR = "#116CA1"
+!include <C4/C4_Context>
+title PropDevelopment · «Умный дом» — контекст (C4, уровень 1, To-Be)
+skinparam defaultFontName SansSerif
+UpdateLegendTitle("Обозначения")
+UpdateRelStyle("#253A50", "#466279")
+skinparam nodesep 42
+skinparam ranksep 44
+
+Person(res, "Собственник или жилец", "Принимает видеозвонки, управляет доступом и своими пропусками.")
+Person(guest, "Посетитель или жилец", "Звонит в квартиру или входит по биометрии.")
+Person(driver, "Водитель", "Въезжает во двор по пропуску.")
+System(pd, "PropDevelopment", "Проверяет права и разрешает открыть дверь или шлагбаум.")
+System_Ext(push, "APNs и FCM", "Доставляют уведомление о звонке на телефон.")
+System_Ext(partner, "Платформа «Умный дом»", "Партнёр обслуживает устройства, организует видеосвязь и распознаёт номера.")
+System_Ext(bio, "Биометрический сервис", "Сверяет лицо с вектором ЕБС.")
+System_Ext(door, "Интеллектуальный домофон", "Передаёт звонок и управляет дверью подъезда.")
+System_Ext(gate, "Интеллектуальный шлагбаум", "Передаёт изображение номера и управляет въездом.")
+
+Rel_D(res, pd, "Отвечает на звонок, открывает\nдверь или шлагбаум", "Мобильное приложение")
+Rel_L(pd, push, "Уведомляет о звонке", "HTTPS")
+BiRel_R(pd, partner, "Передают вызовы,\nвидео и команды", "HTTPS с mTLS, WebRTC")
+Rel_U(partner, bio, "Запрашивает проверку лица", "HTTPS с mTLS")
+BiRel_D(partner, door, "Передают звонок, видео\nи команду открытия", "mTLS, WebRTC")
+BiRel_D(partner, gate, "Передают кадр номера,\nкоманду и статус", "mTLS")
+Rel_L(guest, door, "Запрашивает проход", "Панель, камера")
+Rel_R(driver, gate, "Подъезжает на машине", "Камера въезда")
+
+Lay_R(door, gate)
+SHOW_LEGEND()
+@enduml
